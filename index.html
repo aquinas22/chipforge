@@ -13,54 +13,66 @@
   --nes: #ff5555; --snes: #5588ff; --ut: #ffcc33; --n64: #00ffbb; --drum: #ff7733;
   --step-off: #1c1c30; --accent: #6644ff; --accent-dk: #3a2299;
 }
+[data-theme="dmg"] {
+  --bg: #0a120a; --bg2: #0d1a0d; --bg3: #152015;
+  --border: #1e381e; --text: #8bac0f; --text2: #3a5a0a;
+  --nes: #8bac0f; --snes: #5a9a00; --ut: #aac400; --n64: #8bac0f; --drum: #4a7a00;
+  --step-off: #0d1a0d; --accent: #4a8a00; --accent-dk: #2a5a00;
+}
+[data-theme="amber"] {
+  --bg: #120900; --bg2: #1a1000; --bg3: #251800;
+  --border: #3a2800; --text: #ffcc44; --text2: #aa7700;
+  --nes: #ffaa00; --snes: #ff6600; --ut: #ffee00; --n64: #ffcc44; --drum: #ff4400;
+  --step-off: #1a1200; --accent: #ff8800; --accent-dk: #aa5500;
+}
+[data-theme="synth"] {
+  --bg: #0d0012; --bg2: #150018; --bg3: #1e0022;
+  --border: #3a0055; --text: #ff88ff; --text2: #aa00cc;
+  --nes: #ff44ff; --snes: #aa44ff; --ut: #ffcc00; --n64: #00ffcc; --drum: #ff4488;
+  --step-off: #1a0022; --accent: #dd00ff; --accent-dk: #880099;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scrollbar-color: var(--accent) var(--bg2); }
-body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; font-size: 12px; min-height: 100vh; user-select: none; position: relative; }
+body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; font-size: 15px; min-height: 100vh; user-select: none; position: relative; display: flex; flex-direction: column; align-items: stretch; }
 
-/* ── CRT / arcade-cabinet atmosphere ── */
-#crt-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 999;
-  background: repeating-linear-gradient(0deg, #000 0px, #0000 1px, #0000 3px, #0002 3px);
-  mix-blend-mode: overlay; opacity: 0.55; }
-#crt-vignette { position: fixed; inset: 0; pointer-events: none; z-index: 998;
-  box-shadow: inset 0 0 140px 40px #000000cc, inset 0 0 40px 8px #00000088; }
-@keyframes flicker { 0%,97%,100% { opacity: 1; } 98% { opacity: 0.94; } 99% { opacity: 0.98; } }
-body.crt-on { animation: flicker 7s infinite; }
-body.crt-off #crt-overlay, body.crt-off #crt-vignette { display: none; }
-
-/* ── Pixel-frame panel: stair-step corners like an 8-bit window ── */
+/* ── Pixel-frame panel ── */
 .pixel-panel {
   position: relative;
-  clip-path: polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,
-                      100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,
-                      6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+  clip-path: polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,
+                      100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,
+                      8px 100%,8px calc(100% - 8px),0 calc(100% - 8px));
 }
 
 /* ── Header ── */
-#header { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--bg2);
+#header { display: flex; align-items: center; gap: 16px; padding: 14px 22px; background: var(--bg2);
   border-bottom: 3px solid var(--accent-dk); flex-wrap: wrap; box-shadow: 0 3px 0 #00000080, 0 4px 12px #00000080; }
-#logo { font-family: 'Press Start 2P', monospace; font-size: 15px; letter-spacing: 1px;
+#logo { font-family: 'Press Start 2P', monospace; font-size: 20px; letter-spacing: 1px;
   background: linear-gradient(90deg, var(--nes), var(--snes), var(--ut), var(--n64));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
   filter: drop-shadow(0 0 6px #6644ff88); }
 #logo::after { content: '_'; color: var(--n64); -webkit-text-fill-color: var(--n64); animation: blink 1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 .transport { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.transport .grp { display: flex; align-items: center; gap: 6px; }
+.transport .sep { width: 2px; align-self: stretch; background: var(--border); margin: 2px 4px; }
 
-/* Arcade buttons: chunky bottom bevel that "presses" on click */
+/* Arcade buttons */
 button { cursor: pointer; border: 2px solid var(--border); background: var(--bg3); color: var(--text);
-  padding: 6px 12px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 11px;
+  padding: 8px 16px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 13px;
   border-radius: 2px; box-shadow: 0 3px 0 0 #00000090, inset 0 1px 0 0 #ffffff14; letter-spacing: 0.3px;
   transition: transform 0.05s, box-shadow 0.05s, background 0.1s, border-color 0.1s; }
 button:hover { background: var(--accent); border-color: #8866ff; color: #fff; box-shadow: 0 3px 0 0 var(--accent-dk), 0 0 10px #6644ff77; }
 button:active { transform: translateY(2px); box-shadow: 0 1px 0 0 var(--accent-dk); }
 button.active { background: var(--accent); border-color: #8866ff; color: #fff; box-shadow: 0 1px 0 0 var(--accent-dk), 0 0 10px var(--accent); transform: translateY(2px); }
 button.danger:hover { background: #cc2222; border-color: #ff5555; box-shadow: 0 3px 0 0 #661111, 0 0 10px #cc222277; }
-select { background: var(--bg3); border: 2px solid var(--border); color: var(--text); padding: 5px 6px;
-  font-family: inherit; font-size: 11px; border-radius: 2px; cursor: pointer; box-shadow: inset 0 1px 0 0 #ffffff10; }
+select { background: var(--bg3); border: 2px solid var(--border); color: var(--text); padding: 7px 8px;
+  font-family: inherit; font-size: 13px; border-radius: 2px; cursor: pointer; box-shadow: inset 0 1px 0 0 #ffffff10; }
 select:hover { border-color: #4444aa; }
-input[type=number] { width: 56px; background: var(--bg3); border: 2px solid var(--border); color: var(--n64);
-  padding: 5px 6px; font-family: 'Press Start 2P', monospace; font-size: 10px; border-radius: 2px; text-align: center; }
-.lbl { color: var(--text2); font-size: 11px; letter-spacing: 0.5px; }
+input[type=number] { width: 72px; background: var(--bg3); border: 2px solid var(--border); color: var(--n64);
+  padding: 7px 6px; font-family: 'Press Start 2P', monospace; font-size: 12px; border-radius: 2px; text-align: center;
+  -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { display: none; }
+.lbl { color: var(--text2); font-size: 13px; letter-spacing: 0.5px; }
 #btn-export { background: #1a2e1a; border-color: #2a5a2a; color: var(--n64); }
 #btn-export:hover { background: #00bb88; border-color: #00ffbb; color: #000; box-shadow: 0 3px 0 0 #007755, 0 0 10px #00ffbb77; }
 #btn-wav { background: #1a1a2e; border-color: #2a2a5a; color: var(--snes); }
@@ -68,124 +80,125 @@ input[type=number] { width: 56px; background: var(--bg3); border: 2px solid var(
 #btn-guide:hover { background: #cc22aa; border-color: #ff55dd; box-shadow: 0 3px 0 0 #661155, 0 0 10px #ff55dd77; }
 input[type=range] { accent-color: var(--accent); }
 
-/* ── Toolbar (music settings) ── */
-#toolbar { display: flex; align-items: center; gap: 10px; padding: 9px 16px; background: var(--bg2); border-bottom: 2px solid #1a1a30; flex-wrap: wrap; }
-#toolbar .grp { display: flex; align-items: center; gap: 5px; }
-#swing-input { width: 80px; }
-#swing-val { min-width: 30px; display: inline-block; text-align: right; color: var(--ut); font-family: 'Press Start 2P', monospace; font-size: 9px; }
+/* ── Toolbar (merged into header) ── */
+#swing-input { width: 90px; }
+#swing-val { min-width: 36px; display: inline-block; text-align: right; color: var(--ut); font-family: 'Press Start 2P', monospace; font-size: 11px; }
 
 /* ── Patterns ── */
-#pattern-bar { display: flex; align-items: center; gap: 8px; padding: 9px 16px; background: var(--bg2); border-bottom: 2px solid #1a1a30; flex-wrap: wrap; }
-.pat-label { color: var(--text2); margin-right: 4px; font-size: 11px; font-family: 'Press Start 2P', monospace; font-size: 9px; letter-spacing: 1px; }
-#pat-buttons { display: flex; gap: 5px; flex-wrap: wrap; }
-.pat-btn { padding: 5px 10px; font-size: 11px; font-family: 'Press Start 2P', monospace; font-size: 9px; }
+#pattern-bar { display: flex; align-items: center; gap: 10px; padding: 12px 22px; background: var(--bg2); border-bottom: 2px solid #1a1a30; flex-wrap: wrap; }
+.pat-label { color: var(--text2); margin-right: 4px; font-family: 'Press Start 2P', monospace; font-size: 11px; letter-spacing: 1px; }
+#pat-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.pat-btn { padding: 7px 14px; font-family: 'Press Start 2P', monospace; font-size: 11px; }
 .pat-btn.selected { background: var(--accent); border-color: #8866ff; color: #fff; box-shadow: 0 3px 0 0 var(--accent-dk), 0 0 6px var(--accent); }
 .pat-btn.playing-pat { box-shadow: 0 3px 0 0 var(--accent-dk), 0 0 12px #fff9, inset 0 0 0 2px #fff6; color: #fff; }
 
 /* ── Tips ── */
-#tips { padding: 6px 16px; color: var(--text2); font-size: 10px; background: linear-gradient(90deg,#0c0c18,#12122066); border-bottom: 1px solid #16162a; }
+#tips { padding: 8px 22px; color: var(--text2); font-size: 12px; background: linear-gradient(90deg,#0c0c18,#12122066); border-bottom: 1px solid #16162a; }
 #tips b { color: #cc99ff; font-weight: normal; }
 
 /* ── Sequencer (grid view) ── */
-#sequencer { padding: 14px 16px; overflow-x: auto; }
-.track-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-width: max-content; border-left: 4px solid transparent; padding-left: 4px; border-radius: 2px; }
+#sequencer { padding: 18px 22px; overflow-x: auto; }
+.track-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-width: max-content; border-left: 4px solid transparent; padding-left: 4px; border-radius: 2px; }
 .track-row.sel { border-left-color: var(--accent); background: #6644ff14; box-shadow: inset 0 0 0 1px #6644ff33; }
-.track-controls { display: flex; align-items: center; gap: 4px; width: 452px; flex-shrink: 0; }
-.track-inst { width: 106px; font-size: 10px; padding: 4px 3px; }
-.track-note { width: 52px; font-size: 10px; padding: 4px 3px; }
-.track-vol { width: 46px; }
-.tbtn { padding: 3px 6px; font-size: 10px; border-radius: 2px; }
+.track-controls { display: flex; align-items: center; gap: 5px; width: 610px; flex-shrink: 0; }
+.track-inst { width: 140px; font-size: 12px; padding: 5px 4px; }
+.track-note { width: 68px; font-size: 12px; padding: 5px 4px; }
+.track-vol { width: 60px; }
+.tbtn { padding: 5px 8px; font-size: 12px; border-radius: 2px; }
 .tbtn.muted { background: #441111; border-color: #ff5555; color: #ff8888; box-shadow: 0 3px 0 0 #661111; }
 .tbtn.soloed { background: #443a11; border-color: #ffcc33; color: #ffdd66; box-shadow: 0 3px 0 0 #665511; }
 .tbtn.arpon { background: #221144; border-color: var(--accent); color: #cc99ff; box-shadow: 0 3px 0 0 var(--accent-dk); }
-.track-color-dot { width: 10px; height: 10px; border-radius: 0; flex-shrink: 0; cursor: pointer; box-shadow: 0 0 6px currentColor, inset 0 0 0 1px #00000055; image-rendering: pixelated; }
-.steps { display: flex; gap: 3px; }
-.step { width: 28px; height: 28px; border-radius: 2px; border: 2px solid var(--border); background: var(--step-off); cursor: pointer; transition: background 0.05s, box-shadow 0.05s; position: relative; box-shadow: inset 0 0 0 1px #00000055; }
+.track-color-dot { width: 14px; height: 14px; border-radius: 0; flex-shrink: 0; cursor: pointer; box-shadow: 0 0 6px currentColor, inset 0 0 0 1px #00000055; image-rendering: pixelated; }
+.steps { display: flex; gap: 4px; }
+.step { width: 36px; height: 36px; border-radius: 2px; border: 2px solid var(--border); background: var(--step-off); cursor: pointer; transition: background 0.05s, box-shadow 0.05s; position: relative; box-shadow: inset 0 0 0 1px #00000055; }
 .step:hover { border-color: #6655cc; background: #22223a; }
-.step .nlab { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font-size: 7px; pointer-events: none; letter-spacing: -0.5px; font-weight: bold; }
+.step .nlab { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 9px; pointer-events: none; letter-spacing: -0.5px; font-weight: bold; }
 .step.cur { outline: 2px solid #ffffffaa; outline-offset: 1px; }
-.beat-sep { width: 2px; height: 28px; background: var(--accent-dk); flex-shrink: 0; margin: 0 1px; opacity: 0.6; }
+.beat-sep { width: 2px; height: 36px; background: var(--accent-dk); flex-shrink: 0; margin: 0 2px; opacity: 0.6; }
 
 /* ── Piano roll ── */
-#roll-wrap { padding: 14px 16px; display: none; }
-#roll-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-#roll-scroll { overflow: auto; max-height: 62vh; border: 2px solid var(--accent-dk); border-radius: 3px; background: var(--bg2); padding: 4px 0; width: max-content; max-width: 100%; box-shadow: inset 0 0 20px #00000088, 0 0 0 1px #00000080; }
-.roll-row { display: flex; gap: 2px; align-items: center; height: 18px; padding: 0 4px; }
+#roll-wrap { padding: 18px 22px; display: none; }
+#roll-head { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+#roll-scroll { border: 2px solid var(--accent-dk); border-radius: 3px; background: var(--bg2); padding: 4px 0; width: max-content; max-width: 100%; box-shadow: inset 0 0 20px #00000088, 0 0 0 1px #00000080; }
+.roll-row { display: flex; gap: 3px; align-items: center; height: 24px; padding: 0 5px; }
 .roll-row.rootrow { background: #6644ff1c; }
-.roll-label { width: 40px; flex-shrink: 0; font-size: 9px; color: var(--text2); text-align: right; padding-right: 5px; font-weight: bold; }
+.roll-label { width: 52px; flex-shrink: 0; font-size: 12px; color: var(--text2); text-align: right; padding-right: 6px; font-weight: bold; }
 .roll-row.rootrow .roll-label { color: #bb99ff; }
-.roll-cell { width: 26px; height: 15px; flex-shrink: 0; border-radius: 1px; background: var(--step-off); border: 1px solid #20203a; cursor: pointer; }
+.roll-cell { width: 34px; height: 20px; flex-shrink: 0; border-radius: 1px; background: var(--step-off); border: 1px solid #20203a; cursor: pointer; }
 .roll-cell:hover { border-color: #7766dd; box-shadow: 0 0 4px #6644ff88; }
-.roll-cell.bstart { margin-left: 6px; }
+.roll-cell.bstart { margin-left: 8px; }
 .roll-cell.cur { outline: 2px solid rgba(255,255,255,0.5); outline-offset: 0px; }
+.roll-cell.col-hi { background: #6644ff22; border-color: #6644ff55; }
+.roll-hdr-row { border-bottom: 1px solid var(--accent-dk); margin-bottom: 2px; }
+.roll-cell-hdr { width: 34px; height: 18px; flex-shrink: 0; text-align: center; font-size: 9px; color: var(--text2); font-family: 'Press Start 2P', monospace; line-height: 18px; }
+.roll-cell-hdr.bstart { margin-left: 8px; }
+.roll-label.row-hi { color: var(--text); background: #6644ff33; border-radius: 2px; padding-right: 4px; }
 
 /* ── Arrangement ── */
-#arr-section { padding: 12px 16px 14px; background: var(--bg2); border-top: 3px solid var(--accent-dk); }
-.arr-title { color: var(--text2); font-size: 10px; margin-bottom: 9px; font-family: 'Press Start 2P', monospace; letter-spacing: 0.5px; }
-#arr-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-#arr-slots { display: flex; gap: 6px; flex-wrap: wrap; }
-.arr-slot { background: var(--bg3); border: 2px solid var(--border); color: var(--text); padding: 6px 10px; font-family: 'Press Start 2P', monospace; font-size: 10px; border-radius: 2px; cursor: pointer; min-width: 44px; text-align: center; box-shadow: 0 3px 0 0 #00000090; }
+#arr-section { padding: 16px 22px 18px; background: var(--bg2); border-top: 3px solid var(--accent-dk); }
+.arr-title { color: var(--text2); font-size: 12px; margin-bottom: 11px; font-family: 'Press Start 2P', monospace; letter-spacing: 0.5px; }
+#arr-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#arr-slots { display: flex; gap: 8px; flex-wrap: wrap; }
+.arr-slot { background: var(--bg3); border: 2px solid var(--border); color: var(--text); padding: 8px 14px; font-family: 'Press Start 2P', monospace; font-size: 12px; border-radius: 2px; cursor: pointer; min-width: 54px; text-align: center; box-shadow: 0 3px 0 0 #00000090; }
 .arr-slot:hover { border-color: #8866ff; box-shadow: 0 3px 0 0 var(--accent-dk); }
 .arr-slot.arr-playing { border-color: #fff; box-shadow: 0 3px 0 0 var(--accent-dk), 0 0 10px #fff8; color: #fff; background: #222244; }
-.arr-slot-del { display: inline-block; margin-left: 3px; opacity: 0.4; font-size: 10px; }
+.arr-slot-del { display: inline-block; margin-left: 4px; opacity: 0.4; font-size: 12px; }
 .arr-slot:hover .arr-slot-del { opacity: 1; }
 
-/* ── Guide (full instruction-manual page) ── */
+/* ── Guide ── */
 #guide-overlay { display: none; position: fixed; inset: 0; background: #05050ce8; z-index: 1000; align-items: center; justify-content: center; padding: 24px; }
 #guide-overlay.show { display: flex; }
-#guide-box { background: var(--bg2); border: 3px solid var(--accent); border-radius: 4px; width: 100%; max-width: 760px; max-height: 88vh;
+#guide-box { background: var(--bg2); border: 3px solid var(--accent); border-radius: 4px; width: 100%; max-width: 900px; max-height: 88vh;
   display: flex; flex-direction: column; box-shadow: 0 0 0 6px #090912, 0 0 60px #6644ff55, 0 20px 50px #000c; overflow: hidden; }
-#guide-title { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; background: linear-gradient(90deg,#1a1a30,#241a3a);
+#guide-title { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: linear-gradient(90deg,#1a1a30,#241a3a);
   border-bottom: 3px solid var(--accent-dk); }
-#guide-title h2 { font-family: 'Press Start 2P', monospace; font-size: 13px; color: #cc99ff; letter-spacing: 1px; text-shadow: 0 0 8px #6644ff99; }
-#guide-close { padding: 5px 10px; }
-#guide-tabs { display: flex; gap: 4px; padding: 10px 14px 0; flex-wrap: wrap; background: var(--bg2); }
-.gtab { font-family: 'Press Start 2P', monospace; font-size: 8px; padding: 8px 9px; border-radius: 2px 2px 0 0; }
+#guide-title h2 { font-family: 'Press Start 2P', monospace; font-size: 16px; color: #cc99ff; letter-spacing: 1px; text-shadow: 0 0 8px #6644ff99; }
+#guide-close { padding: 6px 12px; }
+#guide-tabs { display: flex; gap: 5px; padding: 12px 16px 0; flex-wrap: wrap; background: var(--bg2); }
+.gtab { font-family: 'Press Start 2P', monospace; font-size: 10px; padding: 10px 12px; border-radius: 2px 2px 0 0; }
 .gtab.selected { background: var(--accent); border-color: #8866ff; color: #fff; box-shadow: 0 -2px 8px #6644ff66; transform: translateY(0); }
-#guide-body { padding: 20px 24px 26px; overflow-y: auto; flex: 1; border-top: 2px solid var(--accent-dk); }
+#guide-body { padding: 24px 28px 30px; overflow-y: auto; flex: 1; border-top: 2px solid var(--accent-dk); }
 #guide-body .gpage { display: none; }
 #guide-body .gpage.show { display: block; }
-#guide-body h3 { font-family: 'Press Start 2P', monospace; font-size: 10px; color: #ffcc33; margin: 16px 0 8px; letter-spacing: 0.5px; }
+#guide-body h3 { font-family: 'Press Start 2P', monospace; font-size: 12px; color: #ffcc33; margin: 18px 0 10px; letter-spacing: 0.5px; }
 #guide-body h3:first-child { margin-top: 0; }
-#guide-body p, #guide-body li { font-size: 11.5px; line-height: 1.7; color: var(--text); }
-#guide-body ul { padding-left: 18px; margin-bottom: 4px; }
+#guide-body p, #guide-body li { font-size: 14px; line-height: 1.7; color: var(--text); }
+#guide-body ul { padding-left: 20px; margin-bottom: 6px; }
 #guide-body b { color: #99ddff; font-weight: bold; }
-#guide-body kbd { background: var(--bg3); border: 1px solid var(--border); border-bottom: 2px solid var(--border); border-radius: 3px; padding: 1px 6px; font-family: inherit; font-size: 10px; color: var(--n64); }
-#guide-body .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 1px; margin-right: 4px; vertical-align: middle; box-shadow: 0 0 4px currentColor; }
-#guide-foot { padding: 8px 20px; text-align: center; color: var(--text2); font-size: 9px; border-top: 1px solid #1a1a30; background: var(--bg2); }
+#guide-body kbd { background: var(--bg3); border: 1px solid var(--border); border-bottom: 2px solid var(--border); border-radius: 3px; padding: 2px 8px; font-family: inherit; font-size: 13px; color: var(--n64); }
+#guide-body .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 1px; margin-right: 5px; vertical-align: middle; box-shadow: 0 0 4px currentColor; }
+#guide-foot { padding: 10px 24px; text-align: center; color: var(--text2); font-size: 11px; border-top: 1px solid #1a1a30; background: var(--bg2); }
 
-/* ── Centered app shell ── */
-#app-wrap { max-width: 1680px; width: 97%; margin: 0 auto; }
-body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+/* ── App shell — full viewport width ── */
+#app-wrap { width: 100%; }
 
-/* ── Footer: about author + donate ── */
-#footer { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 18px; margin-top: 4px; background: var(--bg2); border-top: 3px solid var(--accent-dk); flex-wrap: wrap; }
-#footer-credit { font-size: 10px; color: var(--text2); letter-spacing: 0.5px; }
+/* ── Footer ── */
+#footer { display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px 22px; margin-top: 4px; background: var(--bg2); border-top: 3px solid var(--accent-dk); flex-wrap: wrap; }
+#footer-credit { font-size: 13px; color: var(--text2); letter-spacing: 0.5px; }
 #footer-credit a { color: #99ddff; text-decoration: none; font-weight: bold; }
 #footer-credit a:hover { color: #cceeff; text-shadow: 0 0 6px #99ddff99; text-decoration: underline; }
-#btn-donate { display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-  font-family: 'Courier New', monospace; font-weight: bold; font-size: 11px; letter-spacing: 0.3px;
+#btn-donate { display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  font-family: 'Courier New', monospace; font-weight: bold; font-size: 14px; letter-spacing: 0.3px;
   color: #2a1a00; background: linear-gradient(180deg,#ffdd66,#ffbb22); border: 2px solid #cc8800;
-  padding: 7px 14px; border-radius: 2px; box-shadow: 0 3px 0 0 #8a5c00, inset 0 1px 0 0 #ffffff66;
+  padding: 9px 18px; border-radius: 2px; box-shadow: 0 3px 0 0 #8a5c00, inset 0 1px 0 0 #ffffff66;
   transition: transform 0.05s, box-shadow 0.05s; }
 #btn-donate:hover { filter: brightness(1.08); box-shadow: 0 3px 0 0 #8a5c00, 0 0 10px #ffcc4477; }
 #btn-donate:active { transform: translateY(2px); box-shadow: 0 1px 0 0 #8a5c00; }
 
 /* ── Status ── */
-#status { position: fixed; bottom: 12px; right: 16px; color: var(--n64); font-size: 10px; font-family: 'Press Start 2P', monospace;
-  opacity: 0; transition: opacity 0.5s; background: #11111edd; border: 2px solid var(--accent-dk); padding: 7px 12px; border-radius: 2px;
+#status { position: fixed; bottom: 16px; right: 22px; color: var(--n64); font-size: 13px; font-family: 'Press Start 2P', monospace;
+  opacity: 0; transition: opacity 0.5s; background: #11111edd; border: 2px solid var(--accent-dk); padding: 9px 16px; border-radius: 2px;
   box-shadow: 0 3px 0 0 #00000090, 0 0 10px #00ffbb44; z-index: 900; }
 #status.show { opacity: 1; }
 
 @keyframes stepPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.7; } }
 .step.on.cur { animation: stepPulse 0.2s ease-in-out; }
+.step.tie { border-style: dashed; opacity: 0.45; cursor: default; }
+.step.tie::after { content: ''; position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; transform: translateY(-50%); background: currentColor; border-radius: 1px; }
 </style>
 </head>
-<body class="crt-on">
-<div id="crt-overlay"></div>
-<div id="crt-vignette"></div>
-
+<body>
 <div id="app-wrap">
 
 <div id="header" class="pixel-panel">
@@ -196,23 +209,27 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
     <button id="btn-mode" title="Toggle playing full song vs looping current pattern">LOOP: SONG</button>
     <span class="lbl">BPM</span>
     <input id="bpm-input" type="number" value="130" min="60" max="220">
-    <button id="btn-export">⬇ EXPORT MP3</button>
+    <span class="sep"></span>
+    <div class="grp"><span class="lbl">KEY</span><select id="key-sel"></select></div>
+    <div class="grp"><span class="lbl">SCALE</span><select id="scale-sel"></select></div>
+    <button id="btn-snap" class="active" title="Snap all note edits to the selected key & scale — hard to hit a wrong note">🧲 SNAP</button>
+    <div class="grp"><span class="lbl">SWING</span><input type="range" id="swing-input" min="0" max="0.5" step="0.01" value="0"><span class="lbl" id="swing-val">0%</span></div>
+    <button id="btn-view" title="Switch between drum-grid view and piano roll (melodies & chords)">🎹 PIANO ROLL</button>
+    <button id="btn-undo" title="Undo (Ctrl+Z)">↩ UNDO</button>
+    <span class="sep"></span>
+    <button id="btn-export">⬇ MP3</button>
     <button id="btn-wav">⬇ WAV</button>
     <button id="btn-save" title="Download project as .json">💾 SAVE</button>
     <button id="btn-load" title="Load a saved .json project">📂 LOAD</button>
     <button id="btn-guide" title="How to use ChipForge">📖 GUIDE</button>
-    <button id="btn-crt" class="active" title="Toggle CRT scanline effect">📺 SCANLINES</button>
+    <div class="grp"><span class="lbl">THEME</span><select id="theme-sel">
+      <option value="">Void</option>
+      <option value="dmg">DMG Green</option>
+      <option value="amber">Amber</option>
+      <option value="synth">Synthwave</option>
+    </select></div>
     <input type="file" id="file-load" accept=".json" style="display:none">
   </div>
-</div>
-
-<div id="toolbar" class="pixel-panel">
-  <div class="grp"><span class="lbl">KEY</span><select id="key-sel"></select></div>
-  <div class="grp"><span class="lbl">SCALE</span><select id="scale-sel"></select></div>
-  <div class="grp"><button id="btn-snap" class="active" title="Snap all note edits to the selected key & scale — hard to hit a wrong note">🧲 SNAP</button></div>
-  <div class="grp"><span class="lbl">SWING</span><input type="range" id="swing-input" min="0" max="0.5" step="0.01" value="0"><span class="lbl" id="swing-val">0%</span></div>
-  <div class="grp"><button id="btn-view" title="Switch between drum-grid view and piano roll (melodies & chords)">🎹 PIANO ROLL</button></div>
-  <div class="grp"><button id="btn-undo" title="Undo (Ctrl+Z)">↩ UNDO</button></div>
 </div>
 
 <div id="pattern-bar" class="pixel-panel">
@@ -226,18 +243,20 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
   <button id="btn-clear" class="danger">CLEAR</button>
 </div>
 
-<div id="tips">GRID: <b>click</b> place note · <b>drag</b> paint · <b>right-click</b> erase · <b>scroll wheel</b> transpose step · <b>shift+click</b> accent/soft · <b>♪ button</b> opens piano roll · <b>ZSXDCV / Q2W3ER keys</b> play selected track live</div>
+<div id="tips">GRID: <b>click empty</b> place · <b>drag empty</b> paint · <b>right-click</b> erase · <b>drag lit →</b> extend length · <b>drag lit ↕</b> transpose · <b>scroll</b> transpose · <b>ctrl+scroll</b> length · <b>alt+scroll</b> bend · <b>shift+click</b> accent · <b>♪</b> piano roll</div>
 
 <div id="sequencer"></div>
 
 <div id="roll-wrap">
   <div id="roll-head">
     <span class="lbl">TRACK</span><select id="roll-track"></select>
+    <span class="lbl">SOUND</span><select id="roll-inst"></select>
+    <span class="lbl">VOL</span><input type="range" id="roll-vol" min="0" max="1" step="0.05">
     <button id="btn-chord" title="Click places a full in-scale chord (root + 3rd + 5th)">▲ CHORD</button>
     <button id="btn-rand" title="Generate a random in-scale melody on this track">🎲 MELODY</button>
     <button id="btn-clear-track" class="danger" title="Clear all notes on this track">CLEAR TRACK</button>
     <button id="btn-back-grid">◀ GRID</button>
-    <span class="lbl">click=note · right-click=erase · shift+click=accent · CHORD on = instant harmony</span>
+    <span class="lbl">click=note · drag → = long note · drag ↕ = move pitch · right-click=erase</span>
   </div>
   <div id="roll-scroll"></div>
 </div>
@@ -297,6 +316,11 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
           <li><b>Dorian / Mixolydian</b> — jazzier, great for exploration-themed tunes.</li>
           <li><b>Blues</b> — adds a gritty "blue note" for swagger.</li>
           <li><b>Harmonic Minor</b> — dramatic, exotic — boss-battle energy.</li>
+          <li><b>Lydian</b> — Major with a raised 4th; dreamy, otherworldly (classic John Williams).</li>
+          <li><b>Phrygian</b> — dark and Spanish-flavoured; great for villain themes.</li>
+          <li><b>Whole Tone</b> — six notes, all whole steps; floaty, impressionistic.</li>
+          <li><b>Diminished</b> — alternating half/whole steps; tense, unsettling horror vibes.</li>
+          <li><b>Hirajoshi</b> — Japanese pentatonic; instant koto / ninja-game atmosphere.</li>
           <li><b>Chromatic</b> — all 12 notes, snap effectively off. Full control, no guardrails.</li>
         </ul>
         <p>Turn <b>SNAP</b> off any time you want total freedom, including landing outside the scale on purpose.</p>
@@ -341,7 +365,9 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
         <h3>▸ MOUSE</h3>
         <ul>
           <li><b>Click</b> a step: place note · <b>drag</b>: paint several · <b>right-click</b>: erase</li>
-          <li><b>Scroll wheel</b> over a lit grid step: transpose it</li>
+          <li><b>Scroll wheel</b> over a lit grid step: transpose it up/down the scale</li>
+          <li><b>Ctrl+scroll</b> over a lit step: set note length (×1 → ×2 → ×4 → ×8 steps) — the note sustains across covered steps without retriggering</li>
+          <li><b>Alt+scroll</b> over a lit step: pitch bend — the note glides up or down by that many semitones over its duration</li>
           <li><b>Shift+click</b> a lit step: cycle accent</li>
         </ul>
       </div>
@@ -361,8 +387,19 @@ body { display: flex; flex-direction: column; align-items: center; min-height: 1
           <span class="swatch" style="color:#4488ff;background:#4488ff"></span>SNES ·
           <span class="swatch" style="color:#ffdd33;background:#ffdd33"></span>Undertale ·
           <span class="swatch" style="color:#00ffbb;background:#00ffbb"></span>N64 ·
+          <span class="swatch" style="color:#ff9922;background:#ff9922"></span>Genesis ·
+          <span class="swatch" style="color:#ffee77;background:#ffee77"></span>C64&nbsp;SID ·
+          <span class="swatch" style="color:#77bbff;background:#77bbff"></span>PSX ·
+          <span class="swatch" style="color:#ff6644;background:#ff6644"></span>Atari ·
+          <span class="swatch" style="color:#aa88ff;background:#aa88ff"></span>GBA ·
+          <span class="swatch" style="color:#55ddff;background:#55ddff"></span>PC&nbsp;Engine ·
+          <span class="swatch" style="color:#eeeeee;background:#eeeeee"></span>Orchestral ·
+          <span class="swatch" style="color:#ff55aa;background:#ff55aa"></span>Synth ·
+          <span class="swatch" style="color:#44ddcc;background:#44ddcc"></span>World ·
           <span class="swatch" style="color:#ff7733;background:#ff7733"></span>Drums
         </p>
+        <h3>▸ DRUM EXTRAS</h3>
+        <p><b>808 Kick</b> — long sub-bass thump for hip-hop / trap grooves. <b>Cowbell</b> — you know. <b>Rimshot / Shaker / Conga</b> — extra percussion colour for full kits.</p>
       </div>
 
     </div>
@@ -392,6 +429,11 @@ const SCALES = {
   'Mixolydian':   [0,2,4,5,7,9,10],
   'Blues':        [0,3,5,6,7,10],
   'Harm. Minor':  [0,2,3,5,7,8,11],
+  'Lydian':       [0,2,4,6,7,9,11],
+  'Phrygian':     [0,1,3,5,7,8,10],
+  'Whole Tone':   [0,2,4,6,8,10],
+  'Diminished':   [0,2,3,5,6,8,9,11],
+  'Hirajoshi':    [0,2,3,7,8],
   'Chromatic':    [0,1,2,3,4,5,6,7,8,9,10,11],
 };
 
@@ -473,9 +515,10 @@ function setPulse(ctx, osc, duty) {
 const INSTRUMENTS = {
   'nes-pulse': {
     name: 'NES Pulse', group: 'NES', color: '#ff5555',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       adsr(g, t, 0.002, dur * 0.75, dur, vol * 0.28);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -483,9 +526,10 @@ const INSTRUMENTS = {
   },
   'nes-pulse2': {
     name: 'NES Bass Pulse', group: 'NES', color: '#ff8844',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
       adsr(g, t, 0.003, dur * 0.8, dur, vol * 0.32);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -493,9 +537,10 @@ const INSTRUMENTS = {
   },
   'nes-tri': {
     name: 'NES Triangle', group: 'NES', color: '#55ff88',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       g.gain.setValueAtTime(vol * 0.5, t);
       g.gain.setValueAtTime(vol * 0.5, t + dur * 0.85);
       g.gain.linearRampToValueAtTime(0, t + dur);
@@ -517,9 +562,10 @@ const INSTRUMENTS = {
   },
   'gb-pulse25': {
     name: 'GB Pulse 25%', group: 'GameBoy', color: '#88ff44',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       setPulse(ctx, osc, 0.25); osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       adsr(g, t, 0.002, dur * 0.7, dur, vol * 0.3);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -527,9 +573,10 @@ const INSTRUMENTS = {
   },
   'gb-pulse12': {
     name: 'GB Pulse 12.5%', group: 'GameBoy', color: '#ccff55',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       setPulse(ctx, osc, 0.125); osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       adsr(g, t, 0.002, dur * 0.65, dur, vol * 0.34);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -537,10 +584,11 @@ const INSTRUMENTS = {
   },
   'gb-lead': {
     name: 'GB Vib Lead', group: 'GameBoy', color: '#55ffcc',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       setPulse(ctx, osc, 0.25); osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       lfo.frequency.value = 6; lg.gain.value = freq * 0.009;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.004, dur * 0.7, dur, vol * 0.28);
@@ -567,12 +615,16 @@ const INSTRUMENTS = {
   },
   'snes-lead': {
     name: 'SNES Lead', group: 'SNES', color: '#4488ff',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
       const g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 3200; filt.Q.value = 1.2;
       o1.type = 'sawtooth'; o1.frequency.setValueAtTime(freq, t);
       o2.type = 'sawtooth'; o2.frequency.setValueAtTime(freq * 1.006, t);
+      if (endFreq && endFreq !== freq) {
+        o1.frequency.linearRampToValueAtTime(endFreq, t + dur);
+        o2.frequency.linearRampToValueAtTime(endFreq * 1.006, t + dur);
+      }
       adsr(g, t, 0.012, dur * 0.7, dur, vol * 0.22);
       o1.connect(filt); o2.connect(filt); filt.connect(g);
       g.connect(dry); if (wet) g.connect(wet);
@@ -581,10 +633,11 @@ const INSTRUMENTS = {
   },
   'snes-pad': {
     name: 'SNES Pad', group: 'SNES', color: '#9966ff',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 1100;
       osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       adsr(g, t, 0.09, dur * 0.5, dur * 1.1, vol * 0.38);
       osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.2);
@@ -606,10 +659,11 @@ const INSTRUMENTS = {
   },
   'ut-soft': {
     name: 'UT Soft Lead', group: 'Undertale', color: '#ffdd33',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       lfo.frequency.value = 5.5; lg.gain.value = freq * 0.012;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.018, dur * 0.65, dur, vol * 0.42);
@@ -713,10 +767,11 @@ const INSTRUMENTS = {
   // ── Commodore 64 SID chip ──
   'sid-lead': {
     name: 'SID Lead', group: 'C64 SID', color: '#ffee77',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       setPulse(ctx, osc, 0.4); osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       lfo.frequency.value = 8; lg.gain.value = freq * 0.006;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.003, dur * 0.55, dur * 0.75, vol * 0.3);
@@ -727,11 +782,12 @@ const INSTRUMENTS = {
   },
   'sid-bass': {
     name: 'SID Bass', group: 'C64 SID', color: '#ddbb33',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.setValueAtTime(1800, t); filt.frequency.exponentialRampToValueAtTime(200, t + dur * 0.8);
       filt.Q.value = 4;
       setPulse(ctx, osc, 0.5); osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
       adsr(g, t, 0.002, dur * 0.6, dur * 0.8, vol * 0.38);
       osc.connect(filt); filt.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -861,10 +917,11 @@ const INSTRUMENTS = {
   // ── Modern synth ──
   'synth-pluck': {
     name: 'Synth Pluck', group: 'Synth', color: '#ff55aa',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.setValueAtTime(5000, t); filt.frequency.exponentialRampToValueAtTime(300, t + 0.18);
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
       g.gain.setValueAtTime(vol * 0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(dur * 0.5, 0.2));
       osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.2);
@@ -883,11 +940,12 @@ const INSTRUMENTS = {
   },
   'acid-bass': {
     name: 'Acid Bass', group: 'Synth', color: '#ccff33',
-    play(ctx, dry, wet, freq, t, dur, vol) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.Q.value = 12;
       filt.frequency.setValueAtTime(2200, t); filt.frequency.exponentialRampToValueAtTime(140, t + Math.min(dur, 0.3));
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
       adsr(g, t, 0.003, dur * 0.5, dur * 0.7, vol * 0.4);
       osc.connect(filt); filt.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -994,6 +1052,303 @@ const INSTRUMENTS = {
       });
     }
   },
+
+  // ── Extra drums ──
+  '808-kick': {
+    name: '808 Kick', group: 'Drums', color: '#ff2200',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(28, t + 0.65);
+      g.gain.setValueAtTime(vol * 0.95, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+      osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + 0.9);
+    }
+  },
+  'rimshot': {
+    name: 'Rimshot', group: 'Drums', color: '#ffbb22',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const osc = ctx.createOscillator(), og = ctx.createGain();
+      osc.frequency.value = 400;
+      og.gain.setValueAtTime(vol * 0.5, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+      osc.connect(og); og.connect(dry); osc.start(t); osc.stop(t + 0.05);
+      const noise = mkNoise(ctx, 0.06), ng = ctx.createGain(), nf = ctx.createBiquadFilter();
+      nf.type = 'bandpass'; nf.frequency.value = 2000; nf.Q.value = 2;
+      ng.gain.setValueAtTime(vol * 0.55, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+      noise.connect(nf); nf.connect(ng); ng.connect(dry);
+      noise.start(t); noise.stop(t + 0.07);
+    }
+  },
+  'cowbell': {
+    name: 'Cowbell', group: 'Drums', color: '#ffee00',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      [800, 540].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'square'; o.frequency.value = f;
+        g.gain.setValueAtTime(vol * [0.3, 0.22][i], t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        o.connect(g); g.connect(dry); o.start(t); o.stop(t + 0.6);
+      });
+    }
+  },
+  'shaker': {
+    name: 'Shaker', group: 'Drums', color: '#ddaa55',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const noise = mkNoise(ctx, 0.08), filt = ctx.createBiquadFilter(), g = ctx.createGain();
+      filt.type = 'bandpass'; filt.frequency.value = 5000; filt.Q.value = 1.5;
+      g.gain.setValueAtTime(vol * 0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+      noise.connect(filt); filt.connect(g); g.connect(dry);
+      noise.start(t); noise.stop(t + 0.09);
+    }
+  },
+  'conga': {
+    name: 'Conga', group: 'Drums', color: '#cc5511',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.frequency.setValueAtTime(260, t); osc.frequency.exponentialRampToValueAtTime(180, t + 0.06);
+      g.gain.setValueAtTime(vol * 0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + 0.2);
+    }
+  },
+
+  // ── Atari 2600 / POKEY ──
+  'atari-buzz': {
+    name: 'Atari Buzz', group: 'Atari', color: '#ff6644',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'square'; osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      osc.detune.setValueAtTime(18, t); // lo-fi POKEY pitch drift
+      adsr(g, t, 0.002, dur * 0.7, dur, vol * 0.25);
+      osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + dur + 0.05);
+    }
+  },
+  'atari-bass': {
+    name: 'Atari Bass', group: 'Atari', color: '#dd4422',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      adsr(g, t, 0.001, dur * 0.75, dur, vol * 0.3);
+      osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + dur + 0.05);
+    }
+  },
+  'atari-noise': {
+    name: 'Atari Noise', group: 'Atari', color: '#bb3311',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      // POKEY noise channel: LFSR with low-pass character
+      const src = mkLFSRNoise(ctx);
+      const filt = ctx.createBiquadFilter(), g = ctx.createGain();
+      filt.type = 'lowpass'; filt.frequency.value = 1200;
+      adsr(g, t, 0.001, dur * 0.35, dur * 0.5, vol * 0.28);
+      src.connect(filt); filt.connect(g); g.connect(dry);
+      src.start(t); src.stop(t + dur + 0.05);
+    }
+  },
+
+  // ── Game Boy Advance ──
+  'gba-synth': {
+    name: 'GBA Synth', group: 'GBA', color: '#aa88ff',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 4200;
+      adsr(g, t, 0.008, dur * 0.65, dur, vol * 0.28);
+      [1, 2, 3].forEach((h, i) => {
+        const o = ctx.createOscillator(), hg = ctx.createGain();
+        o.type = i === 0 ? 'sawtooth' : 'sine'; o.frequency.setValueAtTime(freq * h, t);
+        hg.gain.value = [1, 0.3, 0.1][i];
+        o.connect(hg); hg.connect(filt); o.start(t); o.stop(t + dur + 0.1);
+      });
+      filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+    }
+  },
+  'gba-pad': {
+    name: 'GBA Pad', group: 'GBA', color: '#cc99ff',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 1800;
+      adsr(g, t, 0.12, dur * 0.5, dur * 1.2, vol * 0.2);
+      [-0.004, 0, 0.004].forEach(d => {
+        const o = ctx.createOscillator();
+        setPulse(ctx, o, 0.25); o.frequency.setValueAtTime(freq * (1 + d), t);
+        o.connect(filt); o.start(t); o.stop(t + dur + 0.2);
+      });
+      filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+    }
+  },
+  'gba-lead': {
+    name: 'GBA Lead', group: 'GBA', color: '#dd88ff',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      // GBA direct sound: cleaner than GB, slight chorus from 2 channels
+      const osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      const g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 5000;
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
+      osc2.type = 'sawtooth'; osc2.frequency.setValueAtTime(freq * 1.003, t);
+      if (endFreq && endFreq !== freq) {
+        osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+        osc2.frequency.linearRampToValueAtTime(endFreq * 1.003, t + dur);
+      }
+      adsr(g, t, 0.005, dur * 0.7, dur, vol * 0.24);
+      osc.connect(filt); osc2.connect(filt); filt.connect(g);
+      g.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.05);
+      osc2.start(t); osc2.stop(t + dur + 0.05);
+    }
+  },
+
+  // ── PC Engine / TurboGrafx-16 ──
+  'pce-wave': {
+    name: 'PCE Wave Lead', group: 'PC Engine', color: '#55ddff',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 5500;
+      // 5-bit wavetable approximated with odd harmonics (gives it that hollow character)
+      const N = 32, re = new Float32Array(N), im = new Float32Array(N);
+      for (let n = 1; n < N; n++) re[n] = (n % 2 === 1 ? 1 : 0.3) / n;
+      osc.setPeriodicWave(ctx.createPeriodicWave(re, im));
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      adsr(g, t, 0.005, dur * 0.7, dur, vol * 0.3);
+      osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    }
+  },
+  'pce-bass': {
+    name: 'PCE Bass', group: 'PC Engine', color: '#33bbdd',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 700;
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      adsr(g, t, 0.003, dur * 0.75, dur, vol * 0.36);
+      osc.connect(filt); filt.connect(g); g.connect(dry);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    }
+  },
+  'pce-noise': {
+    name: 'PCE Noise', group: 'PC Engine', color: '#2299bb',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const src = mkLFSRNoise(ctx), filt = ctx.createBiquadFilter(), g = ctx.createGain();
+      filt.type = 'bandpass'; filt.frequency.value = 800; filt.Q.value = 0.5;
+      adsr(g, t, 0.001, dur * 0.45, dur * 0.6, vol * 0.3);
+      src.connect(filt); filt.connect(g); g.connect(dry);
+      src.start(t); src.stop(t + dur + 0.05);
+    }
+  },
+
+  // ── World (additional) ──
+  'sitar': {
+    name: 'Sitar', group: 'World', color: '#ffaa33',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      // Sympathetic buzz from a second partial just slightly off
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      const buzz = ctx.createOscillator(), bg = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
+      buzz.type = 'sine'; buzz.frequency.setValueAtTime(freq * 2.01, t);
+      g.gain.setValueAtTime(vol * 0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(dur * 0.8, 0.4));
+      bg.gain.setValueAtTime(vol * 0.08, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      osc.connect(g); buzz.connect(bg); g.connect(dry); bg.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.2); buzz.start(t); buzz.stop(t + 0.2);
+    }
+  },
+  'ocarina': {
+    name: 'Ocarina', group: 'World', color: '#ddbb88',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      const h3 = ctx.createOscillator(), h3g = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
+      h3.type = 'sine'; h3.frequency.setValueAtTime(freq * 3, t); h3g.gain.value = 0.06;
+      lfo.frequency.value = 4.5; lg.gain.value = freq * 0.008;
+      lfo.connect(lg); lg.connect(osc.frequency);
+      adsr(g, t, 0.04, dur * 0.6, dur * 0.9, vol * 0.32);
+      osc.connect(g); h3.connect(h3g); h3g.connect(g); g.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.1);
+      h3.start(t); h3.stop(t + dur + 0.1);
+      lfo.start(t + 0.08); lfo.stop(t + dur + 0.1);
+    }
+  },
+  'gamelan': {
+    name: 'Gamelan', group: 'World', color: '#ffcc55',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      // Inharmonic partials — the metallic sparkle of Javanese bronze gongs
+      [1, 2.76, 5.40, 8.93].forEach((ratio, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.setValueAtTime(freq * ratio, t);
+        const decay = 0.8 - i * 0.15;
+        g.gain.setValueAtTime(vol * [0.45, 0.28, 0.14, 0.07][i], t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + decay);
+        o.connect(g); g.connect(dry); if (wet) g.connect(wet);
+        o.start(t); o.stop(t + decay + 0.05);
+      });
+    }
+  },
+  'shamisen': {
+    name: 'Shamisen', group: 'World', color: '#ff9966',
+    play(ctx, dry, wet, freq, t, dur, vol) {
+      // Sharp attack pluck + sawari buzz characteristic
+      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'highpass'; filt.frequency.value = 200;
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol * 0.38, t);
+      g.gain.setValueAtTime(vol * 0.22, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(dur * 0.6, 0.25));
+      osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.1);
+    }
+  },
+
+  // ── Synth (additional) ──
+  'supersaw': {
+    name: 'Supersaw', group: 'Synth', color: '#ff44cc',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.value = 3500; filt.Q.value = 0.8;
+      adsr(g, t, 0.015, dur * 0.6, dur * 0.9, vol * 0.12);
+      [-0.016, -0.01, -0.005, 0, 0.005, 0.01, 0.016].forEach(d => {
+        const o = ctx.createOscillator();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(freq * (1 + d), t);
+        if (endFreq && endFreq !== freq) o.frequency.linearRampToValueAtTime(endFreq * (1 + d), t + dur);
+        o.connect(filt); o.start(t); o.stop(t + dur + 0.1);
+      });
+      filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+    }
+  },
+  'wobble-bass': {
+    name: 'Wobble Bass', group: 'Synth', color: '#88ff00',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      filt.type = 'lowpass'; filt.Q.value = 8; filt.frequency.value = 200;
+      lfo.frequency.value = 4; lg.gain.value = 1800;
+      lfo.connect(lg); lg.connect(filt.frequency);
+      adsr(g, t, 0.004, dur * 0.6, dur * 0.85, vol * 0.38);
+      osc.connect(filt); filt.connect(g); g.connect(dry);
+      osc.start(t); osc.stop(t + dur + 0.05); lfo.start(t); lfo.stop(t + dur + 0.05);
+    }
+  },
+  'rave-lead': {
+    name: 'Rave Lead', group: 'Synth', color: '#ffff00',
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+      // Hard clipped square stack, classic 90s rave stab
+      const osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      const g = ctx.createGain(), filt = ctx.createBiquadFilter();
+      filt.type = 'lowpass'; filt.frequency.setValueAtTime(6000, t); filt.frequency.exponentialRampToValueAtTime(1200, t + 0.08);
+      filt.Q.value = 3;
+      osc.type = 'square'; osc.frequency.setValueAtTime(freq, t);
+      osc2.type = 'square'; osc2.frequency.setValueAtTime(freq * 2.007, t);
+      if (endFreq && endFreq !== freq) {
+        osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+        osc2.frequency.linearRampToValueAtTime(endFreq * 2.007, t + dur);
+      }
+      adsr(g, t, 0.003, dur * 0.45, dur * 0.6, vol * 0.18);
+      osc.connect(filt); osc2.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
+      osc.start(t); osc.stop(t + dur + 0.05); osc2.start(t); osc2.stop(t + dur + 0.05);
+    }
+  },
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -1024,9 +1379,18 @@ function initAudio() {
   graph.dry = g.dry; graph.wet = g.wet;
 }
 
+// Returns true if a previous cell's len extends over step si
+function isCovered(steps, si) {
+  for (let j = Math.max(0, si - 7); j < si; j++) {
+    const c = steps[j];
+    if (c && (c.len || 1) + j > si) return true;
+  }
+  return false;
+}
+
 // ─────────────────────────────────────────────────────────────
 // STATE
-// Steps are `null` (off) or `{ n: ['C4', ...], v: 1|0.6|0.3 }`
+// Steps are `null` (off) or `{ n: ['C4', ...], v: 1|0.6|0.3, len: 1-8, bend: semitones }`
 // so every step can hold its own note — or a whole chord.
 // ─────────────────────────────────────────────────────────────
 const MAX_STEPS = 32;
@@ -1047,7 +1411,7 @@ function newPattern(name) {
 const state = {
   bpm: 130, swing: 0,
   key: 'A', scale: 'Minor', snap: true,
-  playing: false, playMode: 'song', view: 'grid',
+  playing: false, playMode: 'song', view: 'roll',
   currentPatIdx: 0, selTrack: 4,
   arrPlayIdx: -1, currentStep: -1,
   chordMode: false,
@@ -1082,21 +1446,41 @@ function undo() {
 }
 
 // ─────────────────────────────────────────────────────────────
+// AUTOSAVE — localStorage, debounced 1 s after last change
+// ─────────────────────────────────────────────────────────────
+const LS_KEY = 'chipforge_v2';
+let _saveTimer = null;
+function saveToStorage() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      v: 2, bpm: state.bpm, swing: state.swing, key: state.key, scale: state.scale,
+      snap: state.snap, patterns: state.patterns, arrangement: state.arrangement
+    }));
+  } catch (e) {} // storage full or private mode — silently skip
+}
+function scheduleSave() { clearTimeout(_saveTimer); _saveTimer = setTimeout(saveToStorage, 800); }
+
+// ─────────────────────────────────────────────────────────────
 // PLAYBACK — one trigger function shared by live play & export
 // ─────────────────────────────────────────────────────────────
 function triggerCell(ctx, dry, wet, track, cell, t, sd) {
   const inst = INSTRUMENTS[track.instrument];
   if (!inst || !cell) return;
   const vol = track.volume * (cell.v ?? 1);
+  const dur = sd * (cell.len || 1);
   const notes = (cell.n && cell.n.length) ? cell.n : [track.note];
   if (track.arp && notes.length > 1) {
     // Classic chiptune arpeggio: chord notes cycled rapidly within the step
-    const hits = 4, sub = sd / hits;
+    const hits = 4, sub = dur / hits;
     for (let h = 0; h < hits; h++) {
       inst.play(ctx, dry, wet, noteToFreq(notes[h % notes.length]), t + h * sub, sub * 0.92, vol);
     }
   } else {
-    notes.forEach(nm => inst.play(ctx, dry, wet, noteToFreq(nm), t, sd * 0.88, vol));
+    notes.forEach(nm => {
+      const f = noteToFreq(nm);
+      const ef = cell.bend ? f * Math.pow(2, cell.bend / 12) : f;
+      inst.play(ctx, dry, wet, f, t, dur * 0.92, vol, ef);
+    });
   }
 }
 
@@ -1119,7 +1503,7 @@ function schedule() {
     pat.tracks.forEach(tr => {
       if (tr.muted || (anySolo && !tr.solo)) return;
       const cell = tr.steps[playStep];
-      if (cell) triggerCell(ctx, graph.dry, graph.wet, tr, cell, t, sd);
+      if (cell && !isCovered(tr.steps, playStep)) triggerCell(ctx, graph.dry, graph.wet, tr, cell, t, sd);
     });
     const sIdx = playStep, aIdx = playArrIdx % state.arrangement.length;
     const delay = Math.max(0, (nextBeat - ctx.currentTime) * 1000);
@@ -1189,11 +1573,16 @@ function renderSequencer() {
     const steps = Array.from({ length: pat.len }, (_, si) => {
       const cell = track.steps[si];
       const cur = si === state.currentStep;
+      const tied = !cell && isCovered(track.steps, si);
       const op = cell ? (0.45 + 0.55 * (cell.v ?? 1)).toFixed(2) : 1;
-      const glow = cell ? `box-shadow:0 0 6px ${inst.color}88,inset 0 0 3px ${inst.color}44;background:${inst.color}22;border-color:${inst.color};color:${inst.color};opacity:${op}` : '';
-      const lab = cell ? `<span class="nlab">${cell.n[0]}${cell.n.length > 1 ? '+' : ''}</span>` : '';
+      const glow = cell
+        ? `box-shadow:0 0 6px ${inst.color}88,inset 0 0 3px ${inst.color}44;background:${inst.color}22;border-color:${inst.color};color:${inst.color};opacity:${op}`
+        : tied ? `border-color:${inst.color};color:${inst.color}` : '';
+      const lenTag = cell && (cell.len || 1) > 1 ? `×${cell.len}` : '';
+      const bendTag = cell && cell.bend ? (cell.bend > 0 ? `↑` : `↓`) : '';
+      const lab = cell ? `<span class="nlab">${cell.n[0]}${cell.n.length > 1 ? '+' : ''}${lenTag}${bendTag}</span>` : '';
       const sep = (si % 4 === 0 && si > 0) ? `<div class="beat-sep"></div>` : '';
-      return `${sep}<div class="step${cell ? ' on' : ''}${cur ? ' cur' : ''}" data-track="${ti}" data-step="${si}" style="${glow}">${lab}</div>`;
+      return `${sep}<div class="step${cell ? ' on' : ''}${tied ? ' tie' : ''}${cur ? ' cur' : ''}" data-track="${ti}" data-step="${si}" style="${glow}">${lab}</div>`;
     }).join('');
     return `<div class="track-row${ti === state.selTrack ? ' sel' : ''}" data-track-row="${ti}">
       <div class="track-controls">
@@ -1228,31 +1617,43 @@ function renderRoll() {
   const tsel = document.getElementById('roll-track');
   tsel.innerHTML = pat.tracks.map((tr, i) =>
     `<option value="${i}"${i === state.selTrack ? ' selected' : ''}>${i + 1}. ${INSTRUMENTS[tr.instrument].name}</option>`).join('');
+  document.getElementById('roll-inst').innerHTML = instOptions(track.instrument);
+  document.getElementById('roll-vol').value = track.volume;
 
-  const rows = [];
+  const headerCells = Array.from({length: pat.len}, (_, si) =>
+    `<div class="roll-cell-hdr${si % 4 === 0 && si > 0 ? ' bstart' : ''}" data-rstep="${si}">${si + 1}</div>`
+  ).join('');
+  const rows = [`<div class="roll-row roll-hdr-row"><div class="roll-label"></div>${headerCells}</div>`];
   for (let idx = ROLL_HI; idx >= ROLL_LO; idx--) {
     if (state.snap && state.scale !== 'Chromatic' && !inScale(idx)) continue;
     const root = isRoot(idx);
+    const nm = NOTES[idx];
     const cells = Array.from({ length: pat.len }, (_, si) => {
       const cell = track.steps[si];
-      const on = cell && cell.n.includes(NOTES[idx]);
+      const starts = cell && cell.n.includes(nm);
+      // a note started earlier and sustains across this cell?
+      let tail = false;
+      if (!starts) for (let j = Math.max(0, si - 7); j < si; j++) {
+        const c = track.steps[j];
+        if (c && c.n.includes(nm) && (c.len || 1) + j > si) { tail = true; break; }
+      }
       const cur = si === state.currentStep;
-      const op = on ? (0.45 + 0.55 * (cell.v ?? 1)).toFixed(2) : 1;
-      const style = on ? `background:${inst.color};border-color:${inst.color};box-shadow:0 0 5px ${inst.color}99;opacity:${op}` : '';
+      let style = '';
+      if (starts) {
+        const op = (0.45 + 0.55 * (cell.v ?? 1)).toFixed(2);
+        style = `background:${inst.color};border-color:${inst.color};box-shadow:0 0 5px ${inst.color}99;opacity:${op}`;
+      } else if (tail) {                      // sustained: filled but dim, no glow, cell divisions stay visible
+        style = `background:${inst.color}66;border-color:${inst.color}55`;
+      }
       return `<div class="roll-cell${si % 4 === 0 && si > 0 ? ' bstart' : ''}${cur ? ' cur' : ''}" data-ri="${idx}" data-rstep="${si}" style="${style}"></div>`;
     }).join('');
-    rows.push(`<div class="roll-row${root ? ' rootrow' : ''}" data-row="${idx}"><div class="roll-label">${NOTES[idx]}</div>${cells}</div>`);
+    rows.push(`<div class="roll-row${root ? ' rootrow' : ''}" data-row="${idx}"><div class="roll-label">${nm}</div>${cells}</div>`);
   }
   document.getElementById('roll-scroll').innerHTML = rows.join('');
   document.getElementById('btn-chord').classList.toggle('active', state.chordMode);
 }
 
-function scrollRollToTrack() {
-  const cont = document.getElementById('roll-scroll');
-  const track = curPat().tracks[state.selTrack];
-  const row = cont.querySelector(`[data-row="${snapNote(NIDX[track.note])}"]`);
-  if (row) cont.scrollTop = Math.max(0, row.offsetTop - cont.clientHeight / 2);
-}
+function scrollRollToTrack() {}
 
 // ─────────────────────────────────────────────────────────────
 // RENDER — patterns / arrangement / all
@@ -1286,6 +1687,7 @@ function renderAll() {
   renderRoll();
   renderArrSlots();
   renderView();
+  scheduleSave();
 }
 
 function updateStepHighlight(step, arrIdx) {
@@ -1308,6 +1710,7 @@ function updateStepHighlight(step, arrIdx) {
 // EVENTS — grid
 // ─────────────────────────────────────────────────────────────
 let paintDown = false, paintMode = 'add';
+let dragSrc = null; // { ti, si, origNotes, x, y, intent: null|'extend'|'transpose' }
 const seq = document.getElementById('sequencer');
 
 seq.addEventListener('contextmenu', e => e.preventDefault());
@@ -1321,24 +1724,61 @@ seq.addEventListener('mousedown', e => {
   state.selTrack = ti;
   const cell = track.steps[si];
 
-  if (e.shiftKey && cell) {                       // cycle velocity
+  if (e.shiftKey && cell) {                       // shift+click: cycle velocity
     snapshot(400);
     cell.v = cell.v === 1 ? 0.6 : cell.v === 0.6 ? 0.3 : 1;
     renderSequencer(); return;
   }
-  snapshot();
-  if (e.button === 2) {                           // right-click = erase
+
+  if (e.button === 2) {                           // right-click: erase
+    snapshot();
     paintMode = 'erase';
     track.steps[si] = null;
-  } else {
-    paintMode = cell ? 'erase' : 'add';
-    if (paintMode === 'add') {
-      const nm = NOTES[snapNote(NIDX[track.note])];
-      track.steps[si] = { n: [nm], v: 1 };
-      preview(track, nm);
-    } else track.steps[si] = null;
+    paintDown = true;
+    renderSequencer(); return;
   }
-  paintDown = true;
+
+  if (cell) {
+    // Lit step: defer — drag right=extend, drag up/down=transpose, no drag=erase
+    dragSrc = { ti, si, origNotes: [...cell.n], x: e.clientX, y: e.clientY, intent: null };
+  } else {
+    // Empty step: place note and start painting
+    snapshot();
+    paintMode = 'add';
+    const nm = NOTES[snapNote(NIDX[track.note])];
+    track.steps[si] = { n: [nm], v: 1 };
+    preview(track, nm);
+    paintDown = true;
+    renderSequencer();
+  }
+});
+
+seq.addEventListener('mousemove', e => {
+  if (!dragSrc) return;
+  const dx = e.clientX - dragSrc.x, dy = e.clientY - dragSrc.y;
+  const track = curPat().tracks[dragSrc.ti];
+  const cell = track.steps[dragSrc.si];
+  if (!cell) { dragSrc = null; return; }
+
+  if (!dragSrc.intent) {
+    if (dx > 8 && dx > Math.abs(dy)) dragSrc.intent = 'extend';
+    else if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) dragSrc.intent = 'transpose';
+    else return;
+    snapshot();
+  }
+
+  if (dragSrc.intent === 'extend') {
+    const target = e.target.closest('[data-step]');
+    if (target && +target.dataset.track === dragSrc.ti) {
+      const targetSi = +target.dataset.step;
+      cell.len = Math.max(1, Math.min(8, targetSi - dragSrc.si + 1));
+    }
+  } else {
+    // 16px per scale degree; recompute from origNotes so drag is absolute
+    const delta = -Math.round(dy / 16);
+    cell.n = dragSrc.origNotes.map(nm => NOTES[stepScale(NIDX[nm], delta)]);
+    if (delta !== 0) preview(track, cell.n[0]);
+  }
   renderSequencer();
 });
 
@@ -1354,9 +1794,18 @@ seq.addEventListener('mouseover', e => {
   renderSequencer();
 });
 
-document.addEventListener('mouseup', () => { paintDown = false; });
+document.addEventListener('mouseup', () => {
+  if (dragSrc && !dragSrc.intent) {  // plain click on lit step = erase
+    snapshot();
+    curPat().tracks[dragSrc.ti].steps[dragSrc.si] = null;
+    renderSequencer();
+  }
+  dragSrc = null;
+  paintDown = false;
+  rollDrag = null;
+});
 
-// Scroll wheel over a lit step = transpose it through the scale
+// Scroll over lit step: plain = transpose · ctrl = note length · alt = pitch bend
 seq.addEventListener('wheel', e => {
   const el = e.target.closest('[data-step]');
   if (!el) return;
@@ -1367,8 +1816,18 @@ seq.addEventListener('wheel', e => {
   e.preventDefault();
   snapshot(700);
   const d = e.deltaY < 0 ? 1 : -1;
-  cell.n = cell.n.map(nm => NOTES[stepScale(NIDX[nm], d)]);
-  preview(track, cell.n[0]);
+  if (e.ctrlKey) {
+    // cycle note length: 1 → 2 → 4 → 8 → 1
+    const lens = [1, 2, 4, 8];
+    const idx = lens.indexOf(cell.len || 1);
+    cell.len = lens[(idx + d + lens.length) % lens.length];
+  } else if (e.altKey) {
+    // pitch bend in semitones (−12 to +12)
+    cell.bend = Math.max(-12, Math.min(12, (cell.bend || 0) + d));
+  } else {
+    cell.n = cell.n.map(nm => NOTES[stepScale(NIDX[nm], d)]);
+    preview(track, cell.n[0]);
+  }
   renderSequencer();
 }, { passive: false });
 
@@ -1423,6 +1882,8 @@ function chordIndices(rootIdx) {
   return [rootIdx, clampN(rootIdx + 4), clampN(rootIdx + 7)];
 }
 
+let rollDrag = null; // { si, srcIdx, origNotes, x, y, intent: null|'extend'|'transpose' }
+
 roll.addEventListener('mousedown', e => {
   const el = e.target.closest('[data-ri]');
   if (!el) return;
@@ -1436,27 +1897,109 @@ roll.addEventListener('mousedown', e => {
     cell.v = cell.v === 1 ? 0.6 : cell.v === 0.6 ? 0.3 : 1;
     renderRoll(); return;
   }
-  snapshot(300);
-  const nm = NOTES[idx];
-  const has = cell && cell.n.includes(nm);
-
-  if (e.button === 2 || has) {                     // erase this note
+  if (e.button === 2) {                            // right-click = erase immediately
+    snapshot(300);
     if (cell) {
-      cell.n = cell.n.filter(x => x !== nm);
+      cell.n = cell.n.filter(x => x !== NOTES[idx]);
       if (!cell.n.length) track.steps[si] = null;
+      renderRoll();
     }
-  } else {                                         // add note (or chord)
+    return;
+  }
+  const nm = NOTES[idx];
+  if (cell && cell.n.includes(nm)) {               // existing note — defer (drag or erase)
+    snapshot(300);
+    rollDrag = { si, srcIdx: idx, origNotes: [...cell.n], x: e.clientX, y: e.clientY, intent: null, placed: false };
+  } else {                                         // place a note, then allow drag → long / ↕ move
+    snapshot(300);
     const add = state.chordMode ? [...new Set(chordIndices(idx))].map(i => NOTES[i]) : [nm];
     if (cell) cell.n = [...new Set([...cell.n, ...add])];
     else track.steps[si] = { n: add, v: 1 };
     preview(track, nm);
+    renderRoll();
+    rollDrag = { si, srcIdx: idx, origNotes: [...add], x: e.clientX, y: e.clientY, intent: null, placed: true };
   }
-  renderRoll();
 });
+
+roll.addEventListener('mousemove', e => {
+  if (!rollDrag) return;
+  const dx = e.clientX - rollDrag.x, dy = e.clientY - rollDrag.y;
+  const track = curPat().tracks[state.selTrack];
+  const cell = track.steps[rollDrag.si];
+  if (!cell) { rollDrag = null; return; }
+
+  if (!rollDrag.intent) {
+    if (dx > 8 && dx > Math.abs(dy)) rollDrag.intent = 'extend';
+    else if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) rollDrag.intent = 'transpose';
+    else return;
+  }
+
+  if (rollDrag.intent === 'extend') {
+    const target = e.target.closest('[data-rstep]');
+    if (target) {
+      const targetSi = +target.dataset.rstep;
+      if (targetSi >= rollDrag.si) {
+        cell.len = Math.max(1, Math.min(8, targetSi - rollDrag.si + 1));
+        renderRoll();
+      }
+    }
+  } else {                                         // transpose
+    const target = e.target.closest('[data-ri]');
+    if (target) {
+      const delta = +target.dataset.ri - rollDrag.srcIdx;
+      if (delta !== 0) {
+        cell.n = rollDrag.origNotes.map(nm => NOTES[clampN(NIDX[nm] + delta)]);
+        renderRoll();
+      }
+    }
+  }
+});
+
+roll.addEventListener('mouseup', e => {
+  // plain click (no drag) on an existing note = erase it; a just-placed note stays
+  if (rollDrag && !rollDrag.intent && !rollDrag.placed) {
+    const track = curPat().tracks[state.selTrack];
+    const cell = track.steps[rollDrag.si];
+    if (cell) {
+      cell.n = cell.n.filter(x => x !== NOTES[rollDrag.srcIdx]);
+      if (!cell.n.length) track.steps[rollDrag.si] = null;
+      renderRoll();
+    }
+  }
+  rollDrag = null;
+});
+
+// ── Crosshair hover (Excel-style column + row highlight) ──
+let _hcol = -1, _hrow = -1;
+function clearRollHover() {
+  roll.querySelectorAll('.col-hi').forEach(c => c.classList.remove('col-hi'));
+  roll.querySelectorAll('.row-hi').forEach(c => c.classList.remove('row-hi'));
+  _hcol = -1; _hrow = -1;
+}
+roll.addEventListener('mouseover', e => {
+  const el = e.target.closest('.roll-cell');
+  if (!el) return;
+  const col = +el.dataset.rstep, row = +el.dataset.ri;
+  if (col === _hcol && row === _hrow) return;
+  clearRollHover();
+  _hcol = col; _hrow = row;
+  roll.querySelectorAll(`[data-rstep="${col}"]`).forEach(c => c.classList.add('col-hi'));
+  roll.querySelector(`.roll-row[data-row="${row}"] .roll-label`)?.classList.add('row-hi');
+});
+roll.addEventListener('mouseleave', clearRollHover);
 
 document.getElementById('roll-track').addEventListener('change', e => {
   state.selTrack = +e.target.value;
   renderRoll(); scrollRollToTrack();
+});
+document.getElementById('roll-inst').addEventListener('change', e => {
+  snapshot();
+  curPat().tracks[state.selTrack].instrument = e.target.value;
+  renderAll();
+});
+document.getElementById('roll-vol').addEventListener('input', e => {
+  curPat().tracks[state.selTrack].volume = +e.target.value;
+  scheduleSave();
 });
 document.getElementById('btn-chord').onclick = () => { state.chordMode = !state.chordMode; renderRoll(); };
 document.getElementById('btn-back-grid').onclick = () => { state.view = 'grid'; renderAll(); };
@@ -1627,11 +2170,15 @@ document.addEventListener('keydown', e => {
 // GUIDE (instruction manual)
 // ─────────────────────────────────────────────────────────────
 document.getElementById('btn-guide').onclick = () => document.getElementById('guide-overlay').classList.add('show');
-document.getElementById('btn-crt').onclick = e => {
-  const on = document.body.classList.toggle('crt-on');
-  document.body.classList.toggle('crt-off', !on);
-  e.target.classList.toggle('active', on);
-};
+const themeSel = document.getElementById('theme-sel');
+themeSel.addEventListener('change', () => {
+  document.body.dataset.theme = themeSel.value;
+  try { localStorage.setItem('chipforge_theme', themeSel.value); } catch(e) {}
+});
+try {
+  const saved = localStorage.getItem('chipforge_theme');
+  if (saved !== null) { document.body.dataset.theme = saved; themeSel.value = saved; }
+} catch(e) {}
 document.getElementById('guide-close').onclick = () => document.getElementById('guide-overlay').classList.remove('show');
 document.getElementById('guide-overlay').addEventListener('click', e => {
   if (e.target.id === 'guide-overlay') e.currentTarget.classList.remove('show');
@@ -1660,6 +2207,36 @@ document.getElementById('btn-save').onclick = () => {
   showStatus('Project saved');
 };
 
+function applyProjectData(data) {
+  state.bpm = data.bpm || 130;
+  state.swing = data.swing || 0;
+  state.key = data.key || 'C';
+  state.scale = SCALES[data.scale] ? data.scale : 'Major';
+  state.snap = data.snap !== false;
+  state.patterns = (data.patterns || []).map(p => ({
+    name: p.name || '?', len: p.len === 32 ? 32 : 16,
+    tracks: (p.tracks || []).map(tr => {
+      const t = newTrack(INSTRUMENTS[tr.instrument] ? tr.instrument : 'nes-pulse', NIDX[tr.note] !== undefined ? tr.note : 'C4');
+      t.volume = tr.volume ?? 0.8; t.muted = !!tr.muted; t.solo = !!tr.solo; t.arp = !!tr.arp;
+      (tr.steps || []).forEach((c, i) => {
+        if (i >= MAX_STEPS) return;
+        if (c === true) t.steps[i] = { n: [t.note], v: 1 };            // migrate v1 files
+        else if (c && Array.isArray(c.n)) t.steps[i] = { n: c.n.filter(nm => NIDX[nm] !== undefined), v: c.v ?? 1, len: c.len || 1, bend: c.bend || 0 };
+      });
+      return t;
+    })
+  })).filter(p => p.tracks.length);
+  if (!state.patterns.length) state.patterns = [newPattern('A')];
+  state.arrangement = (Array.isArray(data.arrangement) && data.arrangement.length ? data.arrangement : [0])
+    .map(i => Math.min(Math.max(0, i | 0), state.patterns.length - 1));
+  state.currentPatIdx = 0; state.selTrack = 0;
+  document.getElementById('bpm-input').value = state.bpm;
+  document.getElementById('swing-input').value = state.swing;
+  document.getElementById('swing-val').textContent = Math.round(state.swing * 100) + '%';
+  keySel.value = state.key; scaleSel.value = state.scale;
+  document.getElementById('btn-snap').classList.toggle('active', state.snap);
+}
+
 document.getElementById('btn-load').onclick = () => document.getElementById('file-load').click();
 document.getElementById('file-load').addEventListener('change', async e => {
   const file = e.target.files[0];
@@ -1668,33 +2245,7 @@ document.getElementById('file-load').addEventListener('change', async e => {
     const data = JSON.parse(await file.text());
     if (!Array.isArray(data.patterns)) throw new Error('bad file');
     snapshot();
-    state.bpm = data.bpm || 130;
-    state.swing = data.swing || 0;
-    state.key = data.key || 'C';
-    state.scale = SCALES[data.scale] ? data.scale : 'Major';
-    state.snap = data.snap !== false;
-    state.patterns = data.patterns.map(p => ({
-      name: p.name || '?', len: p.len === 32 ? 32 : 16,
-      tracks: (p.tracks || []).map(tr => {
-        const t = newTrack(INSTRUMENTS[tr.instrument] ? tr.instrument : 'nes-pulse', NIDX[tr.note] !== undefined ? tr.note : 'C4');
-        t.volume = tr.volume ?? 0.8; t.muted = !!tr.muted; t.solo = !!tr.solo; t.arp = !!tr.arp;
-        (tr.steps || []).forEach((c, i) => {
-          if (i >= MAX_STEPS) return;
-          if (c === true) t.steps[i] = { n: [t.note], v: 1 };            // migrate v1 files
-          else if (c && Array.isArray(c.n)) t.steps[i] = { n: c.n.filter(nm => NIDX[nm] !== undefined), v: c.v ?? 1 };
-        });
-        return t;
-      })
-    })).filter(p => p.tracks.length);
-    if (!state.patterns.length) state.patterns = [newPattern('A')];
-    state.arrangement = (Array.isArray(data.arrangement) && data.arrangement.length ? data.arrangement : [0])
-      .map(i => Math.min(Math.max(0, i | 0), state.patterns.length - 1));
-    state.currentPatIdx = 0; state.selTrack = 0;
-    document.getElementById('bpm-input').value = state.bpm;
-    document.getElementById('swing-input').value = state.swing;
-    document.getElementById('swing-val').textContent = Math.round(state.swing * 100) + '%';
-    keySel.value = state.key; scaleSel.value = state.scale;
-    document.getElementById('btn-snap').classList.toggle('active', state.snap);
+    applyProjectData(data);
     renderAll();
     showStatus('Project loaded');
   } catch (err) {
@@ -1727,7 +2278,7 @@ async function renderOffline() {
       pat.tracks.forEach(tr => {
         if (tr.muted || (anySolo && !tr.solo)) return;
         const cell = tr.steps[si];
-        if (cell) triggerCell(offCtx, g.dry, g.wet, tr, cell, t, sd);
+        if (cell && !isCovered(tr.steps, si)) triggerCell(offCtx, g.dry, g.wet, tr, cell, t, sd);
       });
     }
     t0 += pat.len * sd;
@@ -1802,6 +2353,16 @@ document.getElementById('btn-wav').onclick = async () => {
 // INIT — seed a two-pattern demo song in A minor
 // ─────────────────────────────────────────────────────────────
 (function init() {
+  try {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      applyProjectData(JSON.parse(saved));
+      renderAll();
+      showStatus('Autosave restored');
+      return;
+    }
+  } catch (e) {}
+
   const put = (pat, ti, si, notes, v = 1) => {
     pat.tracks[ti].steps[si] = { n: Array.isArray(notes) ? notes : [notes], v };
   };
