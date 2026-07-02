@@ -78,6 +78,9 @@ input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer
 #btn-wav { background: #1a1a2e; border-color: #2a2a5a; color: var(--snes); }
 #btn-guide { background: #2e1a2e; border-color: #5a2a5a; color: #ff88ee; }
 #btn-guide:hover { background: #cc22aa; border-color: #ff55dd; box-shadow: 0 3px 0 0 #661155, 0 0 10px #ff55dd77; }
+#btn-rec { background: #2e0a0a; border-color: #661111; color: #ff4444; }
+#btn-rec.active { background: #cc0000; border-color: #ff4444; color: #fff; box-shadow: 0 1px 0 0 #880000, 0 0 12px #ff444477; animation: recblink 1s steps(1) infinite; }
+@keyframes recblink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.6; } }
 input[type=range] { accent-color: var(--accent); }
 
 /* ── Toolbar (merged into header) ── */
@@ -206,6 +209,7 @@ input[type=range] { accent-color: var(--accent); }
   <div class="transport">
     <button id="btn-play">▶ PLAY</button>
     <button id="btn-stop">■ STOP</button>
+    <button id="btn-rec" title="Record mode: keyboard notes are placed into the piano roll (step input)">⏺ REC</button>
     <button id="btn-mode" title="Toggle playing full song vs looping current pattern">LOOP: SONG</button>
     <span class="lbl">BPM</span>
     <input id="bpm-input" type="number" value="130" min="60" max="220">
@@ -252,6 +256,12 @@ input[type=range] { accent-color: var(--accent); }
     <span class="lbl">TRACK</span><select id="roll-track"></select>
     <span class="lbl">SOUND</span><select id="roll-inst"></select>
     <span class="lbl">VOL</span><input type="range" id="roll-vol" min="0" max="1" step="0.05">
+    <span class="lbl">LFO</span>
+    <select id="roll-lfo-type"><option value="">OFF</option><option value="vibrato">VIBRATO</option><option value="tremolo">TREMOLO</option></select>
+    <span class="lbl">RATE</span><input type="range" id="roll-lfo-rate" min="1" max="12" step="0.5" value="5" style="width:70px">
+    <span class="lbl" id="roll-lfo-rate-val">5hz</span>
+    <span class="lbl">DEPTH</span><input type="range" id="roll-lfo-depth" min="0" max="5" step="0.25" value="1" style="width:70px">
+    <span class="lbl" id="roll-lfo-depth-val">1st</span>
     <button id="btn-chord" title="Click places a full in-scale chord (root + 3rd + 5th)">▲ CHORD</button>
     <button id="btn-rand" title="Generate a random in-scale melody on this track">🎲 MELODY</button>
     <button id="btn-clear-track" class="danger" title="Clear all notes on this track">CLEAR TRACK</button>
@@ -270,7 +280,7 @@ input[type=range] { accent-color: var(--accent); }
   </div>
 </div>
 
-<div id="footer" class="pixel-panel">
+<div id="footer">
   <span id="footer-credit">MADE BY <a href="https://noahroe.site" target="_blank" rel="noopener">NOAH ROE</a></span>
   <a id="btn-donate" href="https://buymeacoffee.com/aquinas22" target="_blank" rel="noopener">☕ DONATE</a>
 </div>
@@ -474,6 +484,13 @@ function adsr(gain, t, a, s, r, v) {
   gain.gain.setValueAtTime(v, t + s);
   gain.gain.linearRampToValueAtTime(0, t + r);
 }
+function applyVibLFO(ctx, freqParam, baseFreq, t, dur, rate, depth) {
+  const lfo = ctx.createOscillator(), lg = ctx.createGain();
+  lfo.type = 'sine'; lfo.frequency.value = rate;
+  lg.gain.value = baseFreq * (Math.pow(2, depth / 12) - 1);
+  lfo.connect(lg); lg.connect(freqParam);
+  lfo.start(t + 0.08); lfo.stop(t + dur + 0.05);
+}
 
 function mkNoise(ctx, dur) {
   const sr = ctx.sampleRate, len = Math.ceil(sr * Math.min(dur, 1));
@@ -515,10 +532,10 @@ function setPulse(ctx, osc, duty) {
 const INSTRUMENTS = {
   'nes-pulse': {
     name: 'NES Pulse', group: 'NES', color: '#ff5555',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       adsr(g, t, 0.002, dur * 0.75, dur, vol * 0.28);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -526,10 +543,10 @@ const INSTRUMENTS = {
   },
   'nes-pulse2': {
     name: 'NES Bass Pulse', group: 'NES', color: '#ff8844',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       adsr(g, t, 0.003, dur * 0.8, dur, vol * 0.32);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -537,10 +554,10 @@ const INSTRUMENTS = {
   },
   'nes-tri': {
     name: 'NES Triangle', group: 'NES', color: '#55ff88',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       g.gain.setValueAtTime(vol * 0.5, t);
       g.gain.setValueAtTime(vol * 0.5, t + dur * 0.85);
       g.gain.linearRampToValueAtTime(0, t + dur);
@@ -562,10 +579,10 @@ const INSTRUMENTS = {
   },
   'gb-pulse25': {
     name: 'GB Pulse 25%', group: 'GameBoy', color: '#88ff44',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       setPulse(ctx, osc, 0.25); osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       adsr(g, t, 0.002, dur * 0.7, dur, vol * 0.3);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -573,10 +590,10 @@ const INSTRUMENTS = {
   },
   'gb-pulse12': {
     name: 'GB Pulse 12.5%', group: 'GameBoy', color: '#ccff55',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       setPulse(ctx, osc, 0.125); osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       adsr(g, t, 0.002, dur * 0.65, dur, vol * 0.34);
       osc.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -584,11 +601,11 @@ const INSTRUMENTS = {
   },
   'gb-lead': {
     name: 'GB Vib Lead', group: 'GameBoy', color: '#55ffcc',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       setPulse(ctx, osc, 0.25); osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       lfo.frequency.value = 6; lg.gain.value = freq * 0.009;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.004, dur * 0.7, dur, vol * 0.28);
@@ -615,7 +632,7 @@ const INSTRUMENTS = {
   },
   'snes-lead': {
     name: 'SNES Lead', group: 'SNES', color: '#4488ff',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
       const g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 3200; filt.Q.value = 1.2;
@@ -624,7 +641,7 @@ const INSTRUMENTS = {
       if (endFreq && endFreq !== freq) {
         o1.frequency.linearRampToValueAtTime(endFreq, t + dur);
         o2.frequency.linearRampToValueAtTime(endFreq * 1.006, t + dur);
-      }
+      } else if (vRate && vDepth) { applyVibLFO(ctx, o1.frequency, freq, t, dur, vRate, vDepth); applyVibLFO(ctx, o2.frequency, freq * 1.006, t, dur, vRate, vDepth); }
       adsr(g, t, 0.012, dur * 0.7, dur, vol * 0.22);
       o1.connect(filt); o2.connect(filt); filt.connect(g);
       g.connect(dry); if (wet) g.connect(wet);
@@ -633,11 +650,11 @@ const INSTRUMENTS = {
   },
   'snes-pad': {
     name: 'SNES Pad', group: 'SNES', color: '#9966ff',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 1100;
       osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       adsr(g, t, 0.09, dur * 0.5, dur * 1.1, vol * 0.38);
       osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.2);
@@ -659,11 +676,11 @@ const INSTRUMENTS = {
   },
   'ut-soft': {
     name: 'UT Soft Lead', group: 'Undertale', color: '#ffdd33',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       osc.type = 'sine'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       lfo.frequency.value = 5.5; lg.gain.value = freq * 0.012;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.018, dur * 0.65, dur, vol * 0.42);
@@ -767,11 +784,11 @@ const INSTRUMENTS = {
   // ── Commodore 64 SID chip ──
   'sid-lead': {
     name: 'SID Lead', group: 'C64 SID', color: '#ffee77',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       setPulse(ctx, osc, 0.4); osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       lfo.frequency.value = 8; lg.gain.value = freq * 0.006;
       lfo.connect(lg); lg.connect(osc.frequency);
       adsr(g, t, 0.003, dur * 0.55, dur * 0.75, vol * 0.3);
@@ -782,12 +799,12 @@ const INSTRUMENTS = {
   },
   'sid-bass': {
     name: 'SID Bass', group: 'C64 SID', color: '#ddbb33',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.setValueAtTime(1800, t); filt.frequency.exponentialRampToValueAtTime(200, t + dur * 0.8);
       filt.Q.value = 4;
       setPulse(ctx, osc, 0.5); osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       adsr(g, t, 0.002, dur * 0.6, dur * 0.8, vol * 0.38);
       osc.connect(filt); filt.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -917,11 +934,11 @@ const INSTRUMENTS = {
   // ── Modern synth ──
   'synth-pluck': {
     name: 'Synth Pluck', group: 'Synth', color: '#ff55aa',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.setValueAtTime(5000, t); filt.frequency.exponentialRampToValueAtTime(300, t + 0.18);
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       g.gain.setValueAtTime(vol * 0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + Math.max(dur * 0.5, 0.2));
       osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.2);
@@ -940,12 +957,12 @@ const INSTRUMENTS = {
   },
   'acid-bass': {
     name: 'Acid Bass', group: 'Synth', color: '#ccff33',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.Q.value = 12;
       filt.frequency.setValueAtTime(2200, t); filt.frequency.exponentialRampToValueAtTime(140, t + Math.min(dur, 0.3));
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       adsr(g, t, 0.003, dur * 0.5, dur * 0.7, vol * 0.4);
       osc.connect(filt); filt.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -1114,10 +1131,10 @@ const INSTRUMENTS = {
   // ── Atari 2600 / POKEY ──
   'atari-buzz': {
     name: 'Atari Buzz', group: 'Atari', color: '#ff6644',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       osc.detune.setValueAtTime(18, t); // lo-fi POKEY pitch drift
       adsr(g, t, 0.002, dur * 0.7, dur, vol * 0.25);
       osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + dur + 0.05);
@@ -1125,10 +1142,10 @@ const INSTRUMENTS = {
   },
   'atari-bass': {
     name: 'Atari Bass', group: 'Atari', color: '#dd4422',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'square'; osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       adsr(g, t, 0.001, dur * 0.75, dur, vol * 0.3);
       osc.connect(g); g.connect(dry); osc.start(t); osc.stop(t + dur + 0.05);
     }
@@ -1178,7 +1195,7 @@ const INSTRUMENTS = {
   },
   'gba-lead': {
     name: 'GBA Lead', group: 'GBA', color: '#dd88ff',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       // GBA direct sound: cleaner than GB, slight chorus from 2 channels
       const osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
       const g = ctx.createGain(), filt = ctx.createBiquadFilter();
@@ -1188,7 +1205,7 @@ const INSTRUMENTS = {
       if (endFreq && endFreq !== freq) {
         osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
         osc2.frequency.linearRampToValueAtTime(endFreq * 1.003, t + dur);
-      }
+      } else if (vRate && vDepth) { applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth); applyVibLFO(ctx, osc2.frequency, freq * 1.003, t, dur, vRate, vDepth); }
       adsr(g, t, 0.005, dur * 0.7, dur, vol * 0.24);
       osc.connect(filt); osc2.connect(filt); filt.connect(g);
       g.connect(dry); if (wet) g.connect(wet);
@@ -1200,7 +1217,7 @@ const INSTRUMENTS = {
   // ── PC Engine / TurboGrafx-16 ──
   'pce-wave': {
     name: 'PCE Wave Lead', group: 'PC Engine', color: '#55ddff',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 5500;
       // 5-bit wavetable approximated with odd harmonics (gives it that hollow character)
@@ -1208,7 +1225,7 @@ const INSTRUMENTS = {
       for (let n = 1; n < N; n++) re[n] = (n % 2 === 1 ? 1 : 0.3) / n;
       osc.setPeriodicWave(ctx.createPeriodicWave(re, im));
       osc.frequency.setValueAtTime(freq, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth);
       adsr(g, t, 0.005, dur * 0.7, dur, vol * 0.3);
       osc.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -1216,11 +1233,11 @@ const INSTRUMENTS = {
   },
   'pce-bass': {
     name: 'PCE Bass', group: 'PC Engine', color: '#33bbdd',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 700;
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       adsr(g, t, 0.003, dur * 0.75, dur, vol * 0.36);
       osc.connect(filt); filt.connect(g); g.connect(dry);
       osc.start(t); osc.stop(t + dur + 0.05);
@@ -1302,7 +1319,7 @@ const INSTRUMENTS = {
   // ── Synth (additional) ──
   'supersaw': {
     name: 'Supersaw', group: 'Synth', color: '#ff44cc',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const g = ctx.createGain(), filt = ctx.createBiquadFilter();
       filt.type = 'lowpass'; filt.frequency.value = 3500; filt.Q.value = 0.8;
       adsr(g, t, 0.015, dur * 0.6, dur * 0.9, vol * 0.12);
@@ -1317,11 +1334,11 @@ const INSTRUMENTS = {
   },
   'wobble-bass': {
     name: 'Wobble Bass', group: 'Synth', color: '#88ff00',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       const osc = ctx.createOscillator(), g = ctx.createGain(), filt = ctx.createBiquadFilter();
       const lfo = ctx.createOscillator(), lg = ctx.createGain();
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq * 0.5, t);
-      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur);
+      if (endFreq && endFreq !== freq) osc.frequency.linearRampToValueAtTime(endFreq * 0.5, t + dur); else if (vRate && vDepth) applyVibLFO(ctx, osc.frequency, freq * 0.5, t, dur, vRate, vDepth);
       filt.type = 'lowpass'; filt.Q.value = 8; filt.frequency.value = 200;
       lfo.frequency.value = 4; lg.gain.value = 1800;
       lfo.connect(lg); lg.connect(filt.frequency);
@@ -1332,7 +1349,7 @@ const INSTRUMENTS = {
   },
   'rave-lead': {
     name: 'Rave Lead', group: 'Synth', color: '#ffff00',
-    play(ctx, dry, wet, freq, t, dur, vol, endFreq) {
+    play(ctx, dry, wet, freq, t, dur, vol, endFreq, vRate, vDepth) {
       // Hard clipped square stack, classic 90s rave stab
       const osc = ctx.createOscillator(), osc2 = ctx.createOscillator();
       const g = ctx.createGain(), filt = ctx.createBiquadFilter();
@@ -1343,7 +1360,7 @@ const INSTRUMENTS = {
       if (endFreq && endFreq !== freq) {
         osc.frequency.linearRampToValueAtTime(endFreq, t + dur);
         osc2.frequency.linearRampToValueAtTime(endFreq * 2.007, t + dur);
-      }
+      } else if (vRate && vDepth) { applyVibLFO(ctx, osc.frequency, freq, t, dur, vRate, vDepth); applyVibLFO(ctx, osc2.frequency, freq * 2.007, t, dur, vRate, vDepth); }
       adsr(g, t, 0.003, dur * 0.45, dur * 0.6, vol * 0.18);
       osc.connect(filt); osc2.connect(filt); filt.connect(g); g.connect(dry); if (wet) g.connect(wet);
       osc.start(t); osc.stop(t + dur + 0.05); osc2.start(t); osc2.stop(t + dur + 0.05);
@@ -1401,7 +1418,7 @@ const DEFAULT_TRACKS = [
 ];
 
 function newTrack(inst, note) {
-  return { instrument: inst, note, volume: 0.8, muted: false, solo: false, arp: false,
+  return { instrument: inst, note, volume: 0.8, muted: false, solo: false, arp: false, lfo: null,
            steps: new Array(MAX_STEPS).fill(null) };
 }
 function newPattern(name) {
@@ -1414,7 +1431,8 @@ const state = {
   playing: false, playMode: 'song', view: 'roll',
   currentPatIdx: 0, selTrack: 4,
   arrPlayIdx: -1, currentStep: -1,
-  chordMode: false,
+  chordMode: false, recMode: false, recStep: 0,
+  clipboard: null,
   patterns: [newPattern('A')],
   arrangement: [0, 0, 0, 0],
 };
@@ -1469,17 +1487,33 @@ function triggerCell(ctx, dry, wet, track, cell, t, sd) {
   const vol = track.volume * (cell.v ?? 1);
   const dur = sd * (cell.len || 1);
   const notes = (cell.n && cell.n.length) ? cell.n : [track.note];
+  const lfo = track.lfo;
+
+  // Tremolo: insert intermediate gain node with LFO before the mix bus
+  let dryTarget = dry;
+  if (lfo && lfo.type === 'tremolo' && lfo.depth > 0) {
+    const tg = ctx.createGain(), lfoOsc = ctx.createOscillator(), lg = ctx.createGain();
+    tg.gain.value = 1 - lfo.depth * 0.5;
+    tg.connect(dry);
+    lfoOsc.type = 'sine'; lfoOsc.frequency.value = lfo.rate || 5;
+    lg.gain.value = lfo.depth * 0.5;
+    lfoOsc.connect(lg); lg.connect(tg.gain);
+    lfoOsc.start(t); lfoOsc.stop(t + dur + 0.1);
+    dryTarget = tg;
+  }
+  const vRate = (lfo && lfo.type === 'vibrato') ? (lfo.rate || 5) : 0;
+  const vDepth = (lfo && lfo.type === 'vibrato') ? (lfo.depth || 0) : 0;
+
   if (track.arp && notes.length > 1) {
-    // Classic chiptune arpeggio: chord notes cycled rapidly within the step
     const hits = 4, sub = dur / hits;
     for (let h = 0; h < hits; h++) {
-      inst.play(ctx, dry, wet, noteToFreq(notes[h % notes.length]), t + h * sub, sub * 0.92, vol);
+      inst.play(ctx, dryTarget, wet, noteToFreq(notes[h % notes.length]), t + h * sub, sub * 0.92, vol);
     }
   } else {
     notes.forEach(nm => {
       const f = noteToFreq(nm);
       const ef = cell.bend ? f * Math.pow(2, cell.bend / 12) : f;
-      inst.play(ctx, dry, wet, f, t, dur * 0.92, vol, ef);
+      inst.play(ctx, dryTarget, wet, f, t, dur * 0.92, vol, ef, vRate, vDepth);
     });
   }
 }
@@ -1619,6 +1653,13 @@ function renderRoll() {
     `<option value="${i}"${i === state.selTrack ? ' selected' : ''}>${i + 1}. ${INSTRUMENTS[tr.instrument].name}</option>`).join('');
   document.getElementById('roll-inst').innerHTML = instOptions(track.instrument);
   document.getElementById('roll-vol').value = track.volume;
+  const lfo = track.lfo || {};
+  document.getElementById('roll-lfo-type').value = lfo.type || '';
+  const lfoRate = lfo.rate ?? 5, lfoDepth = lfo.depth ?? 1;
+  document.getElementById('roll-lfo-rate').value = lfoRate;
+  document.getElementById('roll-lfo-depth').value = lfoDepth;
+  document.getElementById('roll-lfo-rate-val').textContent = lfoRate + 'hz';
+  document.getElementById('roll-lfo-depth-val').textContent = (lfo.type === 'tremolo' ? (lfoDepth * 100 | 0) + '%' : lfoDepth + 'st');
 
   const headerCells = Array.from({length: pat.len}, (_, si) =>
     `<div class="roll-cell-hdr${si % 4 === 0 && si > 0 ? ' bstart' : ''}" data-rstep="${si}">${si + 1}</div>`
@@ -2001,6 +2042,24 @@ document.getElementById('roll-vol').addEventListener('input', e => {
   curPat().tracks[state.selTrack].volume = +e.target.value;
   scheduleSave();
 });
+function getLFOTrack() { return curPat().tracks[state.selTrack]; }
+function syncLFO(track) {
+  const type = document.getElementById('roll-lfo-type').value;
+  if (!type) { track.lfo = null; }
+  else {
+    const rate = +document.getElementById('roll-lfo-rate').value;
+    const depth = +document.getElementById('roll-lfo-depth').value;
+    track.lfo = { type, rate, depth };
+  }
+  const lfo = track.lfo || {};
+  const rate = lfo.rate ?? 5, depth = lfo.depth ?? 1;
+  document.getElementById('roll-lfo-rate-val').textContent = rate + 'hz';
+  document.getElementById('roll-lfo-depth-val').textContent = (lfo.type === 'tremolo' ? (depth * 100 | 0) + '%' : depth + 'st');
+  scheduleSave();
+}
+document.getElementById('roll-lfo-type').addEventListener('change', () => syncLFO(getLFOTrack()));
+document.getElementById('roll-lfo-rate').addEventListener('input', () => syncLFO(getLFOTrack()));
+document.getElementById('roll-lfo-depth').addEventListener('input', () => syncLFO(getLFOTrack()));
 document.getElementById('btn-chord').onclick = () => { state.chordMode = !state.chordMode; renderRoll(); };
 document.getElementById('btn-back-grid').onclick = () => { state.view = 'grid'; renderAll(); };
 
@@ -2150,19 +2209,49 @@ const KEYMAP = {
   KeyQ:12, Digit2:13, KeyW:14, Digit3:15, KeyE:16, KeyR:17, Digit5:18, KeyT:19, Digit6:20, KeyY:21, Digit7:22, KeyU:23, KeyI:24,
 };
 
+document.getElementById('btn-rec').onclick = () => {
+  state.recMode = !state.recMode;
+  state.recStep = 0;
+  document.getElementById('btn-rec').classList.toggle('active', state.recMode);
+  showStatus(state.recMode ? 'REC on — play keys to place notes' : 'REC off');
+};
+
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') { e.preventDefault(); state.playing ? stopPlay() : startPlay(); return; }
   if (e.code === 'Escape') { document.getElementById('guide-overlay').classList.remove('show'); return; }
   if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyC') {
+    e.preventDefault();
+    state.clipboard = JSON.parse(JSON.stringify(curPat()));
+    showStatus('Pattern copied'); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV') {
+    e.preventDefault();
+    if (!state.clipboard) return;
+    snapshot();
+    const copy = JSON.parse(JSON.stringify(state.clipboard));
+    copy.name = copy.name.replace(/'*$/, m => m + "'");
+    state.patterns.push(copy);
+    state.currentPatIdx = state.patterns.length - 1;
+    renderAll(); showStatus('Pattern pasted'); return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const off = KEYMAP[e.code];
-  if (off !== undefined) {
-    const track = curPat().tracks[state.selTrack];
-    if (!track) return;
-    let idx = clampN(NIDX['C4'] + off);
-    if (state.snap) idx = snapNote(idx);
-    preview(track, NOTES[idx]);
+  if (off === undefined) return;
+  const track = curPat().tracks[state.selTrack];
+  if (!track) return;
+  let idx = clampN(NIDX['C4'] + off);
+  if (state.snap) idx = snapNote(idx);
+  const nm = NOTES[idx];
+  preview(track, nm);
+  if (state.recMode) {
+    snapshot(200);
+    const pat = curPat();
+    const step = state.playing ? state.currentStep : state.recStep;
+    pat.tracks[state.selTrack].steps[step] = { n: [nm], v: 1 };
+    if (!state.playing) state.recStep = (state.recStep + 1) % pat.len;
+    renderAll();
   }
 });
 
